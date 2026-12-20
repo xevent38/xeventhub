@@ -1,4 +1,4 @@
-# XEventHub push notifications (Supabase + Firebase)
+# xeventhub push notifications (Supabase + Firebase)
 
 This repository contains the notification database migration and the Supabase Edge Function that sends Android push notifications through Firebase Cloud Messaging (FCM).
 
@@ -74,7 +74,7 @@ For new posts/videos, the content backend must resolve the followers/subscribers
 
 The SQL schema and server-side push sender are prepared, but they are not yet a live end-to-end system. These dependencies remain:
 
-1. Move or connect the XEventHub posts, videos, comments, likes, and user identities to this Supabase project. The current public website uses a separate backend; IDs from that backend cannot be used as foreign keys in this project's `auth.users`.
+1. Move or connect the xeventhub posts, videos, comments, likes, and user identities to this Supabase project. The current public website uses a separate backend; IDs from that backend cannot be used as foreign keys in this project's `auth.users`.
 2. Add Firebase configuration and FCM token registration to the Android APK, then register each signed-in user's token in `notification_devices`.
 3. Make the trusted content backend call `notify-users` when content events occur.
 4. Test on two accounts/devices: create a post/video, comment, and like; confirm only the intended recipient receives each notification once.
