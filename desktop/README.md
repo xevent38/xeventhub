@@ -2,12 +2,12 @@
 
 Aplicativo desktop do xeventhub para Windows, Linux e macOS.
 
-O desktop usa uma janela Electron dedicada que abre o site oficial https://xeventhub.lovable.app/. Ele mantém a mesma conta e os mesmos conteúdos servidos pelo xeventhub na web, mas oferece uma janela própria, menu do sistema, atalhos, zoom, tela cheia, seleção de arquivos nativa e suporte a notificações web quando o site solicitar essa permissão.
+O desktop usa uma janela Electron dedicada que abre o site oficial https://xeventhub.lovable.app/. Oferece menu do sistema, atalhos, zoom, tela cheia, seleção de arquivos nativa e suporte a notificações web quando o site solicitar essa permissão.
 
 ## Recursos
 
 - Janela desktop independente, com tamanho ajustável e início maximizado.
-- Ícone do aplicativo baseado na identidade visual do xeventhub Android.
+- Ícone baseado na identidade visual do xeventhub Android.
 - Navegação Voltar/Avançar, Página inicial e Recarregar.
 - Tela cheia com F11.
 - Zoom com Ctrl/Cmd +, Ctrl/Cmd - e Ctrl/Cmd 0.
@@ -15,13 +15,13 @@ O desktop usa uma janela Electron dedicada que abre o site oficial https://xeven
 - Fluxo de autenticação Google e redirecionamentos do Supabase podem continuar dentro do aplicativo.
 - Upload de fotos, GIFs e vídeos pelo seletor de arquivos nativo do sistema.
 - Permissão de notificações limitada à origem oficial do xeventhub.
-- Ajuste visual do espaço superior e ocultação do selo Edit with Lovable somente dentro do aplicativo desktop.
+- Ajuste visual do espaço superior somente dentro do aplicativo desktop.
 
-## Formatos publicados
+## Plataformas
 
-| Sistema | Arquivos |
+| Sistema | Arquivo |
 | --- | --- |
-| Windows x64 | Instalador .exe (NSIS) e versão portátil .exe |
+| Windows x64 | Instalador .exe (NSIS) |
 | Linux x64 | .AppImage |
 | macOS Intel + Apple Silicon | .dmg e .zip universais |
 
@@ -45,27 +45,20 @@ npm run dist:mac
 
 Cada comando deve ser executado no sistema operacional correspondente; a compilação macOS universal deve ser feita em um runner macOS.
 
-## Compilações automáticas
+## Publicação junto com Android
 
-O workflow .github/workflows/build-desktop.yml compila Windows, Linux e macOS em runners separados e publica todos os arquivos na página Releases do repositório.
+O workflow principal é `.github/workflows/build-desktop.yml`. Ele compila Windows, Linux, macOS e Android de 32 e 64 bits. Todos os arquivos são publicados juntos na mesma Release:
+
+https://github.com/xevent38/xeventhub/releases
 
 1. Abra a aba Actions.
-2. Selecione Build xeventhub Desktop.
-3. Aguarde os três jobs terminarem com sucesso.
-4. Baixe os instaladores na Release com o prefixo xeventhub Desktop.
+2. Selecione **Build xeventhub - All Platforms**.
+3. Aguarde todos os quatro jobs de compilação terminarem.
+4. Abra a Release gerada e baixe o arquivo do seu dispositivo.
 
 ## Segurança e limitações
 
-- O aplicativo não injeta credenciais ou chaves privadas no site.
 - Node integration fica desativada; context isolation, sandbox e web security ficam ativados.
-- A navegação principal é limitada ao xeventhub e aos hosts necessários para login; links externos são abertos no navegador padrão.
 - O aplicativo é uma janela desktop para o serviço web existente, não uma versão offline nem uma reconstrução nativa do backend.
-- Notificações do sistema dependem de o site solicitar a permissão e emitir notificações Web. A integração de push Supabase/FCM ainda precisa ser conectada ao backend de conteúdo.
-- Os pacotes atuais são sem assinatura de código. Windows pode exibir o aviso do SmartScreen e macOS pode exigir autorização manual em Privacidade e Segurança. Para distribuição pública sem avisos, serão necessárias credenciais de assinatura de código da Microsoft e da Apple.
-- O pacote Linux AppImage é destinado a distribuições x64 compatíveis com AppImage.
-
-## Tecnologia
-
-- Electron 45.8.2 (Chromium 156).
-- electron-builder 26.18.1.
-- GitHub Actions para construir e publicar os pacotes.
+- Notificações do sistema dependem de o site solicitar permissão e emitir notificações Web. A integração de push Supabase/FCM ainda precisa ser ligada ao backend de conteúdo.
+- Os pacotes desktop atuais não têm assinatura de código. Windows pode exibir aviso do SmartScreen e macOS pode exigir autorização manual em Privacidade e Segurança.
