@@ -96,7 +96,7 @@ jobs:
 
             Included:
             - Windows x64 installer and portable app
-            - Linux x64 AppImage and Debian package
+            - Linux x64 AppImage
             - macOS universal DMG and ZIP (Intel + Apple Silicon)
 
             These packages are currently unsigned. Windows SmartScreen and macOS Gatekeeper may show security warnings.
