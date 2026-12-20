@@ -244,7 +244,7 @@ class MainActivity : Activity() {
                 style.textContent = [
                   'html, body { margin-top: 0 !important; padding-top: 0 !important; }',
                   'body > #root, body > div:first-child, #root { margin-top: 0 !important; padding-top: 0 !important; }',
-                  'body > #root > :first-child, body > div:first-child > :first-child, #root > :first-child { margin-top: 0 !important; }'
+                  'body > #root > :first-child, body > div:first-child > :first-child, #root > :first-child { margin-top: 0 !important; padding-top: 0 !important; }'
                 ].join('\\n');
               } catch (error) {
                 console.warn('XEventHub top spacing adjustment failed', error);
