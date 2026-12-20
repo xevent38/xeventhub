@@ -1,0 +1,2 @@
+[functions.notify-users]
+verify_jwt = false
