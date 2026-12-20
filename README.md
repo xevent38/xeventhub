@@ -56,18 +56,16 @@ Mantenha o Android System WebView e o navegador do sistema atualizados para obte
 
 ### Como baixar os APKs
 
-A compilação é feita pelo **GitHub Actions**. O workflow usa a ação atualizada de configuração do Android SDK e compila as duas ABIs ARM.
+Quando uma compilação terminar com sucesso, o workflow publica os dois instaladores na página [Releases](https://github.com/xevent38/xeventhub-android/releases).
 
-1. Abra a aba [Actions](https://github.com/xevent38/xeventhub-android/actions).
-2. Selecione a execução mais recente chamada **Build XEventHub APKs**.
-3. Espere a execução terminar com status verde (**Success**).
-4. Na área **Artifacts**, baixe o arquivo **XEventHub-Android-APKs**.
-5. Extraia o ZIP. Ele contém:
-   - `XEventHub-32-bit.apk`
-   - `XEventHub-64-bit.apk`
-6. No celular, abra o APK correspondente à arquitetura do aparelho e autorize a instalação dessa origem, caso o Android solicite.
+1. Abra [Releases](https://github.com/xevent38/xeventhub-android/releases).
+2. Entre na versão mais recente chamada **XEventHub Android APKs**.
+3. Na seção **Assets**, baixe o APK correspondente:
+   - `XEventHub-32-bit.apk` — ARM 32 bits.
+   - `XEventHub-64-bit.apk` — ARM 64 bits.
+4. No celular, abra o arquivo baixado e autorize a instalação dessa origem, caso o Android solicite.
 
-O artefato do Actions fica disponível por **30 dias**. Depois desse prazo, será necessário gerar uma nova compilação.
+As versões são publicadas como **pre-releases de teste**, pois os APKs usam a assinatura debug. O workflow também disponibiliza o ZIP `XEventHub-Android-APKs` na área **Artifacts** da execução do [GitHub Actions](https://github.com/xevent38/xeventhub-android/actions); esse artefato temporário fica disponível por 30 dias.
 
 ### Como iniciar uma compilação manual
 
@@ -172,18 +170,16 @@ Keep Android System WebView and the system browser up to date for the best compa
 
 ### Downloading the APKs
 
-Builds are produced by **GitHub Actions**. The workflow uses the updated Android SDK setup action and builds both ARM ABIs.
+When a build completes successfully, the workflow publishes both installers on the repository's [Releases page](https://github.com/xevent38/xeventhub-android/releases).
 
-1. Open the repository [Actions tab](https://github.com/xevent38/xeventhub-android/actions).
-2. Select the latest run named **Build XEventHub APKs**.
-3. Wait until the run finishes with a green **Success** status.
-4. In the **Artifacts** section, download **XEventHub-Android-APKs**.
-5. Extract the ZIP file. It contains:
-   - `XEventHub-32-bit.apk`
-   - `XEventHub-64-bit.apk`
-6. On your Android device, open the APK that matches its architecture and allow installation from that source if Android asks.
+1. Open [Releases](https://github.com/xevent38/xeventhub-android/releases).
+2. Open the newest release named **XEventHub Android APKs**.
+3. Under **Assets**, download the matching APK:
+   - `XEventHub-32-bit.apk` — ARM 32-bit.
+   - `XEventHub-64-bit.apk` — ARM 64-bit.
+4. On your Android device, open the downloaded file and allow installation from that source if Android asks.
 
-GitHub Actions artifacts are retained for **30 days**. A new build is required after the artifact expires.
+Releases are published as **test pre-releases** because the APKs use the debug signing key. The workflow also uploads the ZIP `XEventHub-Android-APKs` to the **Artifacts** section of the [GitHub Actions run](https://github.com/xevent38/xeventhub-android/actions); this temporary artifact is retained for 30 days.
 
 ### Running a build manually
 
