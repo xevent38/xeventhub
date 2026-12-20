@@ -52,7 +52,7 @@ function injectDesktopPolish(webContents) {
   ].join("\n");
 
   webContents.insertCSS(css, { cssOrigin: "user" }).catch((error) => {
-    console.warn("XEventHub desktop styling could not be injected:", error);
+    console.warn("xeventhub desktop styling could not be injected:", error);
   });
 }
 
@@ -104,15 +104,15 @@ function createApplicationMenu() {
     template.push({
       label: app.name,
       submenu: [
-        { role: "about", label: "Sobre o XEventHub" },
+        { role: "about", label: "Sobre o xeventhub" },
         { type: "separator" },
         { role: "services", label: "Serviços" },
         { type: "separator" },
-        { role: "hide", label: "Ocultar XEventHub" },
+        { role: "hide", label: "Ocultar xeventhub" },
         { role: "hideOthers", label: "Ocultar outros" },
         { role: "unhide", label: "Mostrar tudo" },
         { type: "separator" },
-        { role: "quit", label: "Sair do XEventHub" }
+        { role: "quit", label: "Sair do xeventhub" }
       ]
     });
   }
@@ -171,7 +171,7 @@ function createApplicationMenu() {
       label: "Ajuda",
       submenu: [
         {
-          label: "Abrir XEventHub no navegador",
+          label: "Abrir xeventhub no navegador",
           click: () => void shell.openExternal(APP_URL)
         },
         {
@@ -213,7 +213,7 @@ function createMainWindow() {
     minWidth: 960,
     minHeight: 640,
     show: false,
-    title: "XEventHub",
+    title: "xeventhub",
     backgroundColor: WINDOW_BACKGROUND,
     autoHideMenuBar: false,
     webPreferences: {
@@ -239,12 +239,12 @@ function createMainWindow() {
   });
 
   mainWindow.webContents.on("render-process-gone", (_event, details) => {
-    console.error("XEventHub renderer stopped:", details);
+    console.error("xeventhub renderer stopped:", details);
     if (mainWindow && !mainWindow.isDestroyed()) {
       dialog.showMessageBox(mainWindow, {
         type: "warning",
-        title: "XEventHub",
-        message: "A janela do XEventHub precisou ser reiniciada.",
+        title: "xeventhub",
+        message: "A janela do xeventhub precisou ser reiniciada.",
         detail: "Tente recarregar o aplicativo.",
         buttons: ["OK"]
       });
@@ -255,7 +255,7 @@ function createMainWindow() {
 }
 
 app.whenReady().then(() => {
-  app.setName("XEventHub");
+  app.setName("xeventhub");
   app.setAppUserModelId(APP_ID);
   installPermissionPolicy();
   createApplicationMenu();
