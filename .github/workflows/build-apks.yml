@@ -1,4 +1,4 @@
-name: Build XEventHub APKs
+name: Build xeventhub APKs
 
 on:
   workflow_dispatch:
@@ -46,14 +46,14 @@ jobs:
       - name: Prepare APK files
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/arm32/debug/*.apk dist/XEventHub-32-bit.apk
-          cp app/build/outputs/apk/arm64/debug/*.apk dist/XEventHub-64-bit.apk
+          cp app/build/outputs/apk/arm32/debug/*.apk dist/xeventhub-32-bit.apk
+          cp app/build/outputs/apk/arm64/debug/*.apk dist/xeventhub-64-bit.apk
           ls -lh dist
 
       - name: Upload APKs as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: XEventHub-Android-APKs
+          name: xeventhub-Android-APKs
           path: dist/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -62,13 +62,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: xeventhub-build-${{ github.run_number }}
-          name: XEventHub Android APKs - build ${{ github.run_number }}
+          name: xeventhub Android APKs - build ${{ github.run_number }}
           body: |
-            Automated XEventHub Android test build.
+            Automated xeventhub Android test build.
 
             Included packages:
-            - XEventHub-32-bit.apk (ARMv7 / armeabi-v7a)
-            - XEventHub-64-bit.apk (ARM64 / arm64-v8a)
+            - xeventhub-32-bit.apk (ARMv7 / armeabi-v7a)
+            - xeventhub-64-bit.apk (ARM64 / arm64-v8a)
 
             These are debug-signed test APKs. A persistent private signing key is required for production distribution and seamless updates.
           files: dist/*.apk
