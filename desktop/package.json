@@ -46,7 +46,8 @@
             "universal"
           ]
         }
-      ]
+      ],
+      "icon": "assets/icon.icns"
     },
     "win": {
       "target": [
@@ -62,7 +63,8 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "icon": "assets/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -83,7 +85,8 @@
         }
       ],
       "synopsis": "Acesse o XEventHub no desktop",
-      "description": "Aplicativo desktop do XEventHub."
+      "description": "Aplicativo desktop do XEventHub.",
+      "icon": "assets/icon.png"
     }
   },
   "homepage": "https://xeventhub.lovable.app/",
