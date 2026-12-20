@@ -1,6 +1,8 @@
 package com.xeventhub.app
 
 import android.annotation.SuppressLint
+import android.Manifest
+import android.content.pm.PackageManager
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
@@ -29,6 +31,7 @@ class MainActivity : Activity() {
     companion object {
         private const val HOME_URL = "https://xeventhub.lovable.app/"
         private const val FILE_CHOOSER_REQUEST_CODE = 5201
+        private const val MEDIA_PERMISSION_REQUEST_CODE = 5202
 
         init {
             System.loadLibrary("xeventhub")
@@ -147,6 +150,54 @@ class MainActivity : Activity() {
             webView.loadUrl(HOME_URL)
         } else {
             webView.restoreState(savedInstanceState)
+        }
+
+        // Ask once at first launch for photo/video access only (Android 13+).
+        requestMediaPermissionsAtStartup()
+    }
+
+    /**
+     * Request only photo and video library access. Android 14+ also exposes
+     * READ_MEDIA_VISUAL_USER_SELECTED so the user can grant selected media.
+     * The system file picker continues to work without these permissions.
+     */
+    private fun requestMediaPermissionsAtStartup() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            // Older Android versions use the system picker, avoiding broad storage access.
+            return
+        }
+
+        val imagesPermission = Manifest.permission.READ_MEDIA_IMAGES
+        val videosPermission = Manifest.permission.READ_MEDIA_VIDEO
+        val imagesGranted = checkSelfPermission(imagesPermission) == PackageManager.PERMISSION_GRANTED
+        val videosGranted = checkSelfPermission(videosPermission) == PackageManager.PERMISSION_GRANTED
+
+        if (imagesGranted && videosGranted) return
+
+        if (Build.VERSION.SDK_INT >= 34) {
+            val selectedPermission = Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+            if (checkSelfPermission(selectedPermission) == PackageManager.PERMISSION_GRANTED) {
+                return
+            }
+        }
+
+        val preferences = getSharedPreferences("media_permission_prompt", MODE_PRIVATE)
+        if (preferences.getBoolean("requested_at_startup", false)) return
+
+        val permissionsToRequest = mutableListOf<String>()
+        if (!imagesGranted) permissionsToRequest += imagesPermission
+        if (!videosGranted) permissionsToRequest += videosPermission
+
+        if (Build.VERSION.SDK_INT >= 34) {
+            permissionsToRequest += Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+        }
+
+        if (permissionsToRequest.isNotEmpty()) {
+            preferences.edit().putBoolean("requested_at_startup", true).apply()
+            requestPermissions(
+                permissionsToRequest.toTypedArray(),
+                MEDIA_PERMISSION_REQUEST_CODE
+            )
         }
     }
 
