@@ -21,7 +21,7 @@ O desktop usa uma janela Electron dedicada que abre o site oficial https://xeven
 | Sistema | Arquivos |
 | --- | --- |
 | Windows x64 | Instalador .exe (NSIS) e versão portátil .exe |
-| Linux x64 | .AppImage e pacote .deb |
+| Linux x64 | .AppImage |
 | macOS Intel + Apple Silicon | .dmg e .zip universais |
 
 ## Desenvolvimento local
@@ -61,7 +61,7 @@ O workflow .github/workflows/build-desktop.yml compila Windows, Linux e macOS em
 - O aplicativo é uma janela desktop para o serviço web existente, não uma versão offline nem uma reconstrução nativa do backend.
 - Notificações do sistema dependem de o site solicitar a permissão e emitir notificações Web. A integração de push Supabase/FCM ainda precisa ser conectada ao backend de conteúdo.
 - Os pacotes atuais são sem assinatura de código. Windows pode exibir o aviso do SmartScreen e macOS pode exigir autorização manual em Privacidade e Segurança. Para distribuição pública sem avisos, serão necessárias credenciais de assinatura de código da Microsoft e da Apple.
-- Os pacotes Linux são destinados a distribuições x64 compatíveis com AppImage ou Debian.
+- O pacote Linux AppImage é destinado a distribuições x64 compatíveis com AppImage.
 
 ## Tecnologia
 
