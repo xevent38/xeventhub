@@ -1,18 +1,23 @@
-name: Build xeventhub Desktop
+name: Build xeventhub - All Platforms
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
+      - 'app/**'
       - 'desktop/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
       - '.github/workflows/build-desktop.yml'
+      - '.github/workflows/build-apks.yml'
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  desktop:
     name: Build ${{ matrix.label }}
     strategy:
       fail-fast: false
@@ -21,15 +26,15 @@ jobs:
           - label: Windows
             os: windows-latest
             script: dist:win
-            artifact: xeventhub-desktop-windows
+            artifact: xeventhub-windows
           - label: Linux
             os: ubuntu-latest
             script: dist:linux
-            artifact: xeventhub-desktop-linux
+            artifact: xeventhub-linux
           - label: macOS Universal
             os: macos-latest
             script: dist:mac
-            artifact: xeventhub-desktop-macos
+            artifact: xeventhub-macos
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -51,23 +56,23 @@ jobs:
       - name: Install desktop dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Generate Windows and Linux icons plus macOS iconset
+      - name: Generate platform icons
         run: |
           python -m pip install --upgrade Pillow
           python generate_icons.py
         shell: bash
 
-      - name: Build macOS ICNS icon
+      - name: Build macOS icon
         if: runner.os == 'macOS'
         run: iconutil -c icns assets/icon.iconset -o assets/icon.icns
 
       - name: Validate desktop entry point
         run: node --check main.cjs
 
-      - name: Build installers
+      - name: Build desktop installer
         run: npm run ${{ matrix.script }}
 
-      - name: Upload desktop packages
+      - name: Upload desktop package
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
@@ -75,31 +80,86 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  android:
+    name: Build Android 32-bit and 64-bit
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Install Android build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build Android APKs
+        run: gradle --no-daemon :app:assembleArm32Debug :app:assembleArm64Debug
+
+      - name: Prepare Android APKs
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/arm32/debug/*.apk dist/xeventhub-android-32-bit.apk
+          cp app/build/outputs/apk/arm64/debug/*.apk dist/xeventhub-android-64-bit.apk
+          ls -lh dist
+
+      - name: Upload Android APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: xeventhub-android
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
   release:
-    name: Publish desktop installers
-    needs: build
+    name: Publish all platform downloads
+    needs: [desktop, android]
     runs-on: ubuntu-latest
     steps:
-      - name: Download all desktop packages
+      - name: Download every platform package
         uses: actions/download-artifact@v4
         with:
           path: release-assets
           merge-multiple: true
 
-      - name: Publish GitHub Release
+      - name: List release files
+        run: find release-assets -maxdepth 1 -type f -printf '%f %s bytes\n'
+
+      - name: Publish unified GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: xeventhub-desktop-build-${{ github.run_number }}
-          name: xeventhub Desktop - Build ${{ github.run_number }}
+          tag_name: xeventhub-all-platforms-${{ github.run_number }}
+          name: xeventhub - All Platforms - Build ${{ github.run_number }}
           body: |
-            xeventhub desktop test release.
+            Unified xeventhub release for desktop and Android.
 
-            Included:
-            - Windows x64 installer and portable app
-            - Linux x64 AppImage
-            - macOS universal DMG and ZIP (Intel + Apple Silicon)
+            Android:
+            - xeventhub-android-32-bit.apk
+            - xeventhub-android-64-bit.apk
 
-            These packages are currently unsigned. Windows SmartScreen and macOS Gatekeeper may show security warnings.
+            Windows:
+            - xeventhub Windows x64 installer (.exe)
+
+            Linux:
+            - xeventhub Linux x64 AppImage
+
+            macOS:
+            - xeventhub universal DMG and ZIP for Intel and Apple Silicon
+
+            These are unsigned test builds. Windows SmartScreen and macOS Gatekeeper may show security warnings.
           files: release-assets/*
           prerelease: true
           make_latest: false
