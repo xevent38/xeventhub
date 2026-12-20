@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "XEventHub-Android"
+rootProject.name = "xeventhub"
 include(":app")
