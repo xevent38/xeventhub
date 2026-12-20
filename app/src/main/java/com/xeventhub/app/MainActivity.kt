@@ -58,7 +58,7 @@ class MainActivity : Activity() {
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         enterImmersiveMode()
 
-        Log.i("XEventHub", "Native ABI: " + nativeArchitecture())
+        Log.i("xeventhub", "Native ABI: " + nativeArchitecture())
         createNotificationChannel()
 
         webView = WebView(this).apply {
@@ -135,7 +135,7 @@ class MainActivity : Activity() {
                         startActivityForResult(chooser, FILE_CHOOSER_REQUEST_CODE)
                         true
                     } catch (error: Exception) {
-                        Log.e("XEventHub", "Could not open image/file picker", error)
+                        Log.e("xeventhub", "Could not open image/file picker", error)
                         uploadFileCallback = null
                         filePathCallback.onReceiveValue(null)
                         true
@@ -179,7 +179,7 @@ class MainActivity : Activity() {
     }
 
     /**
-     * Ask only for the permissions used by XEventHub: photos, videos, and
+     * Ask only for the permissions used by xeventhub: photos, videos, and
      * notifications. The system file picker itself needs no broad media access.
      */
     private fun requestStartupPermissions() {
@@ -247,7 +247,7 @@ class MainActivity : Activity() {
                   'body > #root > :first-child, body > div:first-child > :first-child, #root > :first-child { margin-top: 0 !important; padding-top: 0 !important; }'
                 ].join('\\n');
               } catch (error) {
-                console.warn('XEventHub top spacing adjustment failed', error);
+                console.warn('xeventhub top spacing adjustment failed', error);
               }
             })();
         """.trimIndent()
@@ -258,10 +258,10 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 NOTIFICATION_CHANNEL_ID,
-                "Notificações do XEventHub",
+                "Notificações do xeventhub",
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Vídeos novos, comentários e corações do XEventHub"
+                description = "Vídeos novos, comentários e corações do xeventhub"
             }
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(channel)
@@ -269,18 +269,18 @@ class MainActivity : Activity() {
     }
 
     /**
-     * Secure, origin-restricted bridge for the XEventHub website. The website
+     * Secure, origin-restricted bridge for the xeventhub website. The website
      * can post a JSON notification message; arbitrary third-party frames cannot.
      */
     private fun installNotificationBridge() {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            Log.w("XEventHub", "Secure WebMessageListener is unavailable in this WebView.")
+            Log.w("xeventhub", "Secure WebMessageListener is unavailable in this WebView.")
             return
         }
 
         WebViewCompat.addWebMessageListener(
             webView,
-            "XEventHubAndroid",
+            "xeventhubAndroid",
             setOf("https://xeventhub.lovable.app"),
             object : WebViewCompat.WebMessageListener {
                 override fun onPostMessage(
@@ -296,12 +296,12 @@ class MainActivity : Activity() {
                         if (payload.optString("type") != "notification") return
                         showLocalNotification(
                             payload.optString("id"),
-                            payload.optString("title", "XEventHub"),
+                            payload.optString("title", "xeventhub"),
                             payload.optString("body"),
                             payload.optString("url", "/")
                         )
                     }.onFailure { error ->
-                        Log.e("XEventHub", "Invalid notification message from website", error)
+                        Log.e("xeventhub", "Invalid notification message from website", error)
                     }
                 }
             }
@@ -349,7 +349,7 @@ class MainActivity : Activity() {
         }
         val notification = builder
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(title.ifBlank { "XEventHub" })
+            .setContentTitle(title.ifBlank { "xeventhub" })
             .setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body))
             .setAutoCancel(true)
@@ -401,7 +401,7 @@ class MainActivity : Activity() {
         }
         builder.appendQueryParameter("scope", normalizedScopes)
 
-        Log.i("XEventHub", "Normalized Google OAuth scope separators for APK login.")
+        Log.i("xeventhub", "Normalized Google OAuth scope separators for APK login.")
         return builder.build()
     }
 
