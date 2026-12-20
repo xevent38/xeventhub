@@ -272,7 +272,7 @@ serve(async (request) => {
 
     return json({ created: inserted.length, sent, failed, errors: errors.slice(0, 5) });
   } catch (error) {
-    console.error("XEventHub push error:", error);
+    console.error("xeventhub push error:", error);
     return json({ error: error instanceof Error ? error.message : "Unexpected error" }, 500);
   }
 });
