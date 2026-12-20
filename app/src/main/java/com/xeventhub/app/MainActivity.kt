@@ -77,6 +77,13 @@ class MainActivity : Activity() {
             settings.cacheMode = WebSettings.LOAD_DEFAULT
 
             webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView, url: String) {
+                    super.onPageFinished(view, url)
+                    if (Uri.parse(url).host == "xeventhub.lovable.app") {
+                        removeTopContentGap(view)
+                    }
+                }
+
                 override fun shouldOverrideUrlLoading(
                     view: WebView,
                     request: WebResourceRequest
@@ -217,6 +224,34 @@ class MainActivity : Activity() {
                 MEDIA_PERMISSION_REQUEST_CODE
             )
         }
+    }
+
+    /**
+     * The website has a blank band above its first content block on mobile.
+     * Remove only top-level page spacing inside this WebView; keep spacing
+     * inside cards, buttons, and content sections untouched.
+     */
+    private fun removeTopContentGap(view: WebView) {
+        val script = """
+            (function() {
+              try {
+                var style = document.getElementById('xeventhub-android-top-gap-fix');
+                if (!style) {
+                  style = document.createElement('style');
+                  style.id = 'xeventhub-android-top-gap-fix';
+                  (document.head || document.documentElement).appendChild(style);
+                }
+                style.textContent = [
+                  'html, body { margin-top: 0 !important; padding-top: 0 !important; }',
+                  'body > #root, body > div:first-child, #root { margin-top: 0 !important; padding-top: 0 !important; }',
+                  'body > #root > :first-child, body > div:first-child > :first-child, #root > :first-child { margin-top: 0 !important; }'
+                ].join('\\n');
+              } catch (error) {
+                console.warn('XEventHub top spacing adjustment failed', error);
+              }
+            })();
+        """.trimIndent()
+        view.evaluateJavascript(script, null)
     }
 
     private fun createNotificationChannel() {
