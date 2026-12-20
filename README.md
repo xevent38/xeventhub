@@ -1,6 +1,6 @@
-# XEventHub para Android
+# xeventhub para Android
 
-Aplicativo Android do **XEventHub**, criado para abrir o site oficial dentro de uma janela WebView em tela cheia.
+Aplicativo Android do **xeventhub**, criado para abrir o site oficial dentro de uma janela WebView em tela cheia.
 
 🌐 **Site oficial:** https://xeventhub.lovable.app/
 
@@ -10,11 +10,11 @@ Este repositório contém o projeto Android e a configuração para compilar dua
 
 ### O que é o aplicativo?
 
-O XEventHub Android é uma versão instalável do site. Ao abrir o app, ele carrega automaticamente o endereço oficial do XEventHub, sem precisar digitar o link no navegador.
+O xeventhub Android é uma versão instalável do site. Ao abrir o app, ele carrega automaticamente o endereço oficial do xeventhub, sem precisar digitar o link no navegador.
 
 O aplicativo foi preparado para:
 
-- Abrir o XEventHub em tela cheia.
+- Abrir o xeventhub em tela cheia.
 - Navegar entre as páginas do site.
 - Usar o botão **Voltar** do Android para retornar à página anterior.
 - Exibir vídeos do site, incluindo reprodução em tela cheia quando compatível com o player.
@@ -23,7 +23,7 @@ O aplicativo foi preparado para:
 
 ### Como funciona?
 
-Este projeto é um **aplicativo WebView**, não uma reconstrução nativa de todas as funções do site. As páginas, vídeos, listas, comentários, contas e demais recursos continuam sendo fornecidos pelo próprio XEventHub e pelos serviços conectados a ele.
+Este projeto é um **aplicativo WebView**, não uma reconstrução nativa de todas as funções do site. As páginas, vídeos, listas, comentários, contas e demais recursos continuam sendo fornecidos pelo próprio xeventhub e pelos serviços conectados a ele.
 
 Por isso, o app precisa de conexão com a internet. Quando o conteúdo do site for atualizado no Lovable, o aplicativo normalmente mostrará a atualização sem precisar gerar outro APK. Alterações no código Android, no ícone ou nas permissões podem exigir uma nova compilação.
 
@@ -31,8 +31,8 @@ Por isso, o app precisa de conexão com a internet. Quando o conteúdo do site f
 
 | Arquivo | Arquitetura | Compatibilidade |
 | --- | --- | --- |
-| `XEventHub-32-bit.apk` | `armeabi-v7a` | Android em aparelhos ARM de 32 bits |
-| `XEventHub-64-bit.apk` | `arm64-v8a` | Android em aparelhos ARM de 64 bits |
+| `xeventhub-32-bit.apk` | `armeabi-v7a` | Android em aparelhos ARM de 32 bits |
+| `xeventhub-64-bit.apk` | `arm64-v8a` | Android em aparelhos ARM de 64 bits |
 
 Cada APK inclui uma pequena biblioteca nativa compilada para a arquitetura correspondente. Assim, as duas variantes usam ABIs diferentes de verdade, em vez de serem cópias com nomes diferentes.
 
@@ -59,13 +59,13 @@ Mantenha o Android System WebView e o navegador do sistema atualizados para obte
 Quando uma compilação terminar com sucesso, o workflow publica os dois instaladores na página [Releases](https://github.com/xevent38/xeventhub-android/releases).
 
 1. Abra [Releases](https://github.com/xevent38/xeventhub-android/releases).
-2. Entre na versão mais recente chamada **XEventHub Android APKs**.
+2. Entre na versão mais recente chamada **xeventhub Android APKs**.
 3. Na seção **Assets**, baixe o APK correspondente:
-   - `XEventHub-32-bit.apk` — ARM 32 bits.
-   - `XEventHub-64-bit.apk` — ARM 64 bits.
+   - `xeventhub-32-bit.apk` — ARM 32 bits.
+   - `xeventhub-64-bit.apk` — ARM 64 bits.
 4. No celular, abra o arquivo baixado e autorize a instalação dessa origem, caso o Android solicite.
 
-As versões são publicadas como **pre-releases de teste**, pois os APKs usam a assinatura debug. O workflow também disponibiliza o ZIP `XEventHub-Android-APKs` na área **Artifacts** da execução do [GitHub Actions](https://github.com/xevent38/xeventhub-android/actions); esse artefato temporário fica disponível por 30 dias.
+As versões são publicadas como **pre-releases de teste**, pois os APKs usam a assinatura debug. O workflow também disponibiliza o ZIP `xeventhub-APKs` na área **Artifacts** da execução do [GitHub Actions](https://github.com/xevent38/xeventhub-android/actions); esse artefato temporário fica disponível por 30 dias.
 
 ### Como iniciar uma compilação manual
 
@@ -74,7 +74,7 @@ O workflow `.github/workflows/build-apks.yml` também começa automaticamente qu
 Para iniciar manualmente:
 
 1. Abra **Actions**.
-2. Escolha **Build XEventHub APKs**.
+2. Escolha **Build xeventhub APKs**.
 3. Toque em **Run workflow** e confirme a execução na branch `main`.
 
 A mesma execução compila as variantes ARM de 32 e 64 bits e reúne os APKs em um único artefato.
@@ -122,13 +122,13 @@ Para publicar na Google Play ou distribuir atualizações mantendo a mesma ident
 
 ### About the app
 
-**XEventHub for Android** is an installable Android app that opens the official XEventHub website inside a full-screen WebView.
+**xeventhub for Android** is an installable Android app that opens the official xeventhub website inside a full-screen WebView.
 
 🌐 **Official website:** https://xeventhub.lovable.app/
 
 The app is designed to:
 
-- Open XEventHub in full-screen mode.
+- Open xeventhub in full-screen mode.
 - Navigate between website pages.
 - Use the Android **Back** button to return to the previous page.
 - Display videos from the website, including full-screen playback when supported by the video player.
@@ -137,7 +137,7 @@ The app is designed to:
 
 ### How it works
 
-This project is a **WebView app**, not a native recreation of every website feature. Pages, videos, lists, comments, accounts, and other features are still provided by XEventHub and the services connected to it.
+This project is a **WebView app**, not a native recreation of every website feature. Pages, videos, lists, comments, accounts, and other features are still provided by xeventhub and the services connected to it.
 
 An internet connection is required. When the website is updated in Lovable, the app will normally display the updated website without requiring a new APK. Changes to the Android code, app icon, or permissions may require a new build.
 
@@ -145,8 +145,8 @@ An internet connection is required. When the website is updated in Lovable, the 
 
 | APK file | Architecture | Compatibility |
 | --- | --- | --- |
-| `XEventHub-32-bit.apk` | `armeabi-v7a` | Android devices using 32-bit ARM |
-| `XEventHub-64-bit.apk` | `arm64-v8a` | Android devices using 64-bit ARM |
+| `xeventhub-32-bit.apk` | `armeabi-v7a` | Android devices using 32-bit ARM |
+| `xeventhub-64-bit.apk` | `arm64-v8a` | Android devices using 64-bit ARM |
 
 Each APK contains a small native library compiled for its target architecture. The two variants therefore use different native ABIs; they are not simply identical APK files with different names.
 
@@ -173,13 +173,13 @@ Keep Android System WebView and the system browser up to date for the best compa
 When a build completes successfully, the workflow publishes both installers on the repository's [Releases page](https://github.com/xevent38/xeventhub-android/releases).
 
 1. Open [Releases](https://github.com/xevent38/xeventhub-android/releases).
-2. Open the newest release named **XEventHub Android APKs**.
+2. Open the newest release named **xeventhub Android APKs**.
 3. Under **Assets**, download the matching APK:
-   - `XEventHub-32-bit.apk` — ARM 32-bit.
-   - `XEventHub-64-bit.apk` — ARM 64-bit.
+   - `xeventhub-32-bit.apk` — ARM 32-bit.
+   - `xeventhub-64-bit.apk` — ARM 64-bit.
 4. On your Android device, open the downloaded file and allow installation from that source if Android asks.
 
-Releases are published as **test pre-releases** because the APKs use the debug signing key. The workflow also uploads the ZIP `XEventHub-Android-APKs` to the **Artifacts** section of the [GitHub Actions run](https://github.com/xevent38/xeventhub-android/actions); this temporary artifact is retained for 30 days.
+Releases are published as **test pre-releases** because the APKs use the debug signing key. The workflow also uploads the ZIP `xeventhub-APKs` to the **Artifacts** section of the [GitHub Actions run](https://github.com/xevent38/xeventhub-android/actions); this temporary artifact is retained for 30 days.
 
 ### Running a build manually
 
@@ -188,7 +188,7 @@ The workflow in `.github/workflows/build-apks.yml` also starts automatically whe
 To start a build manually:
 
 1. Open **Actions**.
-2. Select **Build XEventHub APKs**.
+2. Select **Build xeventhub APKs**.
 3. Tap **Run workflow** and confirm the run on the `main` branch.
 
 One workflow run builds both ARM 32-bit and ARM 64-bit variants and uploads them together as a single artifact.
@@ -232,4 +232,4 @@ For Google Play publication or reliable updates under the same signing identity,
 
 ---
 
-**XEventHub for Android — an installable way to access XEventHub on mobile.**
+**xeventhub for Android — an installable way to access xeventhub on mobile.**
