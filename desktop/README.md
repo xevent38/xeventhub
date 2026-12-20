@@ -7,6 +7,7 @@ O desktop usa uma janela Electron dedicada que abre o site oficial https://xeven
 ## Recursos
 
 - Janela desktop independente, com tamanho ajustável e início maximizado.
+- Ícone do aplicativo baseado na identidade visual do XEventHub Android.
 - Navegação Voltar/Avançar, Página inicial e Recarregar.
 - Tela cheia com F11.
 - Zoom com Ctrl/Cmd +, Ctrl/Cmd - e Ctrl/Cmd 0.
