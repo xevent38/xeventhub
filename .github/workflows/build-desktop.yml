@@ -27,7 +27,7 @@ jobs:
             script: dist:linux
             artifact: xeventhub-desktop-linux
           - label: macOS Universal
-            os: macos-14
+            os: macos-latest
             script: dist:mac
             artifact: xeventhub-desktop-macos
     runs-on: ${{ matrix.os }}
