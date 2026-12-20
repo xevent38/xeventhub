@@ -1,5 +1,5 @@
 {
-  "name": "xeventhub-desktop",
+  "name": "xeventhub",
   "productName": "xeventhub",
   "version": "1.0.0",
   "description": "Aplicativo desktop do xeventhub para Windows, Linux e macOS.",
@@ -84,8 +84,8 @@
           ]
         }
       ],
-      "synopsis": "Acesse o XEventHub no desktop",
-      "description": "Aplicativo desktop do XEventHub.",
+      "synopsis": "Acesse o xeventhub no desktop",
+      "description": "Aplicativo desktop do xeventhub.",
       "icon": "assets/icon.png"
     }
   },
