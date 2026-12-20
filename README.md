@@ -56,7 +56,7 @@ Mantenha o Android System WebView e o navegador do sistema atualizados para obte
 
 ### Como baixar os APKs
 
-A compilação é feita pelo **GitHub Actions**.
+A compilação é feita pelo **GitHub Actions**. O workflow usa a ação atualizada de configuração do Android SDK e compila as duas ABIs ARM.
 
 1. Abra a aba [Actions](https://github.com/xevent38/xeventhub-android/actions).
 2. Selecione a execução mais recente chamada **Build XEventHub APKs**.
@@ -172,7 +172,7 @@ Keep Android System WebView and the system browser up to date for the best compa
 
 ### Downloading the APKs
 
-Builds are produced by **GitHub Actions**.
+Builds are produced by **GitHub Actions**. The workflow uses the updated Android SDK setup action and builds both ARM ABIs.
 
 1. Open the repository [Actions tab](https://github.com/xevent38/xeventhub-android/actions).
 2. Select the latest run named **Build XEventHub APKs**.
