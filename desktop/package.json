@@ -1,9 +1,9 @@
 {
   "name": "xeventhub-desktop",
-  "productName": "XEventHub",
+  "productName": "xeventhub",
   "version": "1.0.0",
-  "description": "Aplicativo de desktop do XEventHub para Windows, Linux e macOS.",
-  "author": "XEventHub",
+  "description": "Aplicativo desktop do xeventhub para Windows, Linux e macOS.",
+  "author": "xeventhub",
   "license": "UNLICENSED",
   "private": true,
   "main": "main.cjs",
@@ -19,7 +19,7 @@
   },
   "build": {
     "appId": "com.xeventhub.desktop",
-    "productName": "XEventHub",
+    "productName": "xeventhub",
     "directories": {
       "output": "dist"
     },
@@ -27,7 +27,7 @@
       "main.cjs",
       "package.json"
     ],
-    "artifactName": "XEventHub-${version}-${os}-${arch}.${ext}",
+    "artifactName": "xeventhub-${version}-${os}-${arch}.${ext}",
     "asar": true,
     "npmRebuild": false,
     "publish": null,
@@ -72,7 +72,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "XEventHub"
+      "shortcutName": "xeventhub"
     },
     "linux": {
       "category": "Network;InstantMessaging;",
