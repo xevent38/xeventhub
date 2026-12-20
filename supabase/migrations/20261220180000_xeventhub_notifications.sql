@@ -1,4 +1,4 @@
--- XEventHub push notification foundation
+-- xeventhub push notification foundation
 -- Apply in Supabase SQL Editor. This migration is additive and preserves existing rows.
 
 create table if not exists public.notification_devices (
@@ -99,6 +99,6 @@ revoke insert on public.notifications from anon, authenticated;
 grant insert, select on public.notifications to service_role;
 grant select on public.notification_devices, public.notification_preferences to service_role;
 
-comment on table public.notification_devices is 'FCM device tokens for XEventHub Android push notifications.';
-comment on table public.notifications is 'Per-user XEventHub notification inbox; event_key prevents duplicate events.';
+comment on table public.notification_devices is 'FCM device tokens for xeventhub Android push notifications.';
+comment on table public.notifications is 'Per-user xeventhub notification inbox; event_key prevents duplicate events.';
 comment on table public.notification_preferences is 'Per-user controls for posts, videos, comments, and likes notifications.';
