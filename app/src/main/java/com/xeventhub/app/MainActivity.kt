@@ -6,6 +6,7 @@ import android.app.Activity
 import android.os.Build
 import android.graphics.Color
 import android.os.Bundle
+import android.net.Uri
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
@@ -58,6 +59,14 @@ class MainActivity : Activity() {
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val uri = request.url
+
+                    // Ask Google OAuth to show its account chooser, only inside this APK.
+                    val chooserUri = addGoogleAccountChooserPrompt(uri)
+                    if (chooserUri != null) {
+                        view.loadUrl(chooserUri.toString())
+                        return true
+                    }
+
                     return when (uri.scheme?.lowercase()) {
                         "http", "https" -> false
                         "mailto", "tel" -> {
@@ -99,6 +108,38 @@ class MainActivity : Activity() {
         } else {
             webView.restoreState(savedInstanceState)
         }
+    }
+
+    private fun addGoogleAccountChooserPrompt(uri: Uri): Uri? {
+        val host = uri.host?.lowercase() ?: return null
+        val path = uri.path.orEmpty()
+
+        // Intercept Google's OAuth authorization URL, not normal Google pages.
+        if (host != "accounts.google.com" || !path.startsWith("/o/oauth2/")) {
+            return null
+        }
+
+        val currentPrompts = uri.getQueryParameter("prompt")
+            ?.split(Regex("\\s+"))
+            ?.filter { it.isNotBlank() }
+            .orEmpty()
+
+        if ("select_account" in currentPrompts) return null
+
+        val builder = uri.buildUpon().clearQuery()
+        for (name in uri.queryParameterNames) {
+            if (name != "prompt") {
+                uri.getQueryParameters(name).forEach { value ->
+                    builder.appendQueryParameter(name, value)
+                }
+            }
+        }
+
+        builder.appendQueryParameter(
+            "prompt",
+            (currentPrompts + "select_account").distinct().joinToString(" ")
+        )
+        return builder.build()
     }
 
     private fun closeFullscreenView() {
