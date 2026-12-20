@@ -1,6 +1,5 @@
 package com.xeventhub.app
 
-import android.accounts.AccountManager
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
@@ -17,20 +16,16 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
-import android.widget.Toast
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var fullscreenView: View? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
-    private var pendingGoogleOAuthUri: Uri? = null
 
     private external fun nativeArchitecture(): String
 
     companion object {
         private const val HOME_URL = "https://xeventhub.lovable.app/"
-        private const val GOOGLE_ACCOUNT_REQUEST = 4107
-        private const val STATE_PENDING_GOOGLE_OAUTH_URL = "pending_google_oauth_url"
 
         init {
             System.loadLibrary("xeventhub")
@@ -44,10 +39,6 @@ class MainActivity : Activity() {
         window.navigationBarColor = Color.rgb(9, 10, 18)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         enterImmersiveMode()
-
-        pendingGoogleOAuthUri = savedInstanceState
-            ?.getString(STATE_PENDING_GOOGLE_OAUTH_URL)
-            ?.let(Uri::parse)
 
         Log.i("XEventHub", "Native ABI: " + nativeArchitecture())
 
@@ -73,9 +64,10 @@ class MainActivity : Activity() {
                 ): Boolean {
                     val uri = request.url
 
-                    if (isGoogleOAuthRequest(uri)) {
-                        pendingGoogleOAuthUri = uri
-                        showNativeGoogleAccountPicker()
+                    // Fix malformed space-separated Google OIDC scopes in the APK only.
+                    val correctedOAuthUri = normalizeGoogleOAuthScopes(uri)
+                    if (correctedOAuthUri != null) {
+                        view.loadUrl(correctedOAuthUri.toString())
                         return true
                     }
 
@@ -122,97 +114,47 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun isGoogleOAuthRequest(uri: Uri): Boolean {
-        val host = uri.host?.lowercase() ?: return false
-        val path = uri.path.orEmpty()
-        return host == "accounts.google.com" && path.startsWith("/o/oauth2/")
-    }
-
     /**
-     * Opens Android's system account chooser. The user chooses the Google account
-     * outside the website; only the selected email is passed as Google's login_hint.
-     * The actual OAuth authorization and website session remain with the website's
-     * already-configured provider.
+     * Google expects OIDC scopes as a space-separated list. Some OAuth URL
+     * builders encode the separators as literal plus signs (%2B), which Google
+     * interprets as one unknown scope and rejects with invalid_scope.
+     * Normalize that URL only inside this APK; the website is not modified.
      */
-    @Suppress("DEPRECATION")
-    private fun showNativeGoogleAccountPicker() {
-        val pickerIntent = runCatching {
-            AccountManager.newChooseAccountIntent(
-                null,
-                null,
-                arrayOf("com.google"),
-                null,
-                null,
-                null,
-                null
-            )
-        }.getOrElse { error ->
-            Log.e("XEventHub", "Could not create Google account picker", error)
-            pendingGoogleOAuthUri = null
-            Toast.makeText(
-                this,
-                "Não foi possível abrir as contas Google neste aparelho.",
-                Toast.LENGTH_LONG
-            ).show()
-            return
+    private fun normalizeGoogleOAuthScopes(uri: Uri): Uri? {
+        val host = uri.host?.lowercase() ?: return null
+        val path = uri.path.orEmpty()
+        if (host != "accounts.google.com" || !path.startsWith("/o/oauth2/")) {
+            return null
         }
 
-        try {
-            startActivityForResult(pickerIntent, GOOGLE_ACCOUNT_REQUEST)
-        } catch (error: Exception) {
-            Log.e("XEventHub", "Could not launch Google account picker", error)
-            pendingGoogleOAuthUri = null
-            Toast.makeText(
-                this,
-                "O seletor de contas Google não está disponível.",
-                Toast.LENGTH_LONG
-            ).show()
-        }
-    }
+        val scopeValues = uri.getQueryParameters("scope")
+        if (scopeValues.isEmpty()) return null
 
-    @Deprecated("Uses the system account chooser result")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != GOOGLE_ACCOUNT_REQUEST) return
+        val normalizedScopes = scopeValues
+            .flatMap { value ->
+                value.replace('+', ' ')
+                    .trim()
+                    .split(Regex("\\s+"))
+                    .filter { it.isNotBlank() }
+            }
+            .distinct()
+            .joinToString(" ")
 
-        val originalOAuthUri = pendingGoogleOAuthUri
-        pendingGoogleOAuthUri = null
+        if (normalizedScopes.isBlank()) return null
 
-        if (resultCode != RESULT_OK || originalOAuthUri == null) {
-            Toast.makeText(this, "Seleção da conta Google cancelada.", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val selectedEmail = data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
-        if (selectedEmail.isNullOrBlank()) {
-            Toast.makeText(this, "Não foi possível identificar a conta escolhida.", Toast.LENGTH_LONG).show()
-            return
-        }
-
-        val selectedAccountOAuthUri = addSelectedAccountHint(originalOAuthUri, selectedEmail)
-        Log.i("XEventHub", "Google account selected; continuing OAuth for selected account.")
-        webView.loadUrl(selectedAccountOAuthUri.toString())
-    }
-
-    private fun addSelectedAccountHint(uri: Uri, email: String): Uri {
-        val existingPrompts = uri.getQueryParameter("prompt")
-            ?.split(Regex("\\s+"))
-            ?.filter { it.isNotBlank() && it != "select_account" }
-            ?.distinct()
-            .orEmpty()
+        val originalScopes = scopeValues.joinToString(" ")
+        if (normalizedScopes == originalScopes) return null
 
         val builder = uri.buildUpon().clearQuery()
         for (name in uri.queryParameterNames) {
-            if (name == "prompt" || name == "login_hint") continue
+            if (name == "scope") continue
             uri.getQueryParameters(name).forEach { value ->
                 builder.appendQueryParameter(name, value)
             }
         }
+        builder.appendQueryParameter("scope", normalizedScopes)
 
-        if (existingPrompts.isNotEmpty()) {
-            builder.appendQueryParameter("prompt", existingPrompts.joinToString(" "))
-        }
-        builder.appendQueryParameter("login_hint", email)
+        Log.i("XEventHub", "Normalized Google OAuth scope separators for APK login.")
         return builder.build()
     }
 
@@ -250,9 +192,6 @@ class MainActivity : Activity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         webView.saveState(outState)
-        pendingGoogleOAuthUri?.let {
-            outState.putString(STATE_PENDING_GOOGLE_OAUTH_URL, it.toString())
-        }
         super.onSaveInstanceState(outState)
     }
 
