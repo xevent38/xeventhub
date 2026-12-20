@@ -1,12 +1,13 @@
 package com.xeventhub.app
 
+import android.accounts.AccountManager
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.app.Activity
-import android.os.Build
+import android.content.Intent
 import android.graphics.Color
-import android.os.Bundle
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
@@ -16,16 +17,21 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.Toast
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var fullscreenView: View? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
+    private var pendingGoogleOAuthUri: Uri? = null
 
     private external fun nativeArchitecture(): String
 
     companion object {
         private const val HOME_URL = "https://xeventhub.lovable.app/"
+        private const val GOOGLE_ACCOUNT_REQUEST = 4107
+        private const val STATE_PENDING_GOOGLE_OAUTH_URL = "pending_google_oauth_url"
+
         init {
             System.loadLibrary("xeventhub")
         }
@@ -39,7 +45,11 @@ class MainActivity : Activity() {
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         enterImmersiveMode()
 
-        Log.i("XEventHub", "Native ABI: ${nativeArchitecture()}")
+        pendingGoogleOAuthUri = savedInstanceState
+            ?.getString(STATE_PENDING_GOOGLE_OAUTH_URL)
+            ?.let(Uri::parse)
+
+        Log.i("XEventHub", "Native ABI: " + nativeArchitecture())
 
         webView = WebView(this).apply {
             setBackgroundColor(Color.rgb(9, 10, 18))
@@ -57,13 +67,15 @@ class MainActivity : Activity() {
             settings.cacheMode = WebSettings.LOAD_DEFAULT
 
             webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): Boolean {
                     val uri = request.url
 
-                    // Ask Google OAuth to show its account chooser, only inside this APK.
-                    val chooserUri = addGoogleAccountChooserPrompt(uri)
-                    if (chooserUri != null) {
-                        view.loadUrl(chooserUri.toString())
+                    if (isGoogleOAuthRequest(uri)) {
+                        pendingGoogleOAuthUri = uri
+                        showNativeGoogleAccountPicker()
                         return true
                     }
 
@@ -86,13 +98,13 @@ class MainActivity : Activity() {
                     }
                     fullscreenView = view
                     fullscreenCallback = callback
-                    (window.decorView as FrameLayout).addView (
+                    (window.decorView as FrameLayout).addView(
                         view,
                         FrameLayout.LayoutParams(
                             FrameLayout.LayoutParams.MATCH_PARENT,
                             FrameLayout.LayoutParams.MATCH_PARENT
                         )
-                      )
+                    )
                     enterImmersiveMode()
                 }
 
@@ -110,35 +122,97 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun addGoogleAccountChooserPrompt(uri: Uri): Uri? {
-        val host = uri.host?.lowercase() ?: return null
+    private fun isGoogleOAuthRequest(uri: Uri): Boolean {
+        val host = uri.host?.lowercase() ?: return false
         val path = uri.path.orEmpty()
+        return host == "accounts.google.com" && path.startsWith("/o/oauth2/")
+    }
 
-        // Intercept Google's OAuth authorization URL, not normal Google pages.
-        if (host != "accounts.google.com" || !path.startsWith("/o/oauth2/")) {
-            return null
+    /**
+     * Opens Android's system account chooser. The user chooses the Google account
+     * outside the website; only the selected email is passed as Google's login_hint.
+     * The actual OAuth authorization and website session remain with the website's
+     * already-configured provider.
+     */
+    @Suppress("DEPRECATION")
+    private fun showNativeGoogleAccountPicker() {
+        val pickerIntent = runCatching {
+            AccountManager.newChooseAccountIntent(
+                null,
+                null,
+                arrayOf("com.google"),
+                null,
+                null,
+                null,
+                null
+            )
+        }.getOrElse { error ->
+            Log.e("XEventHub", "Could not create Google account picker", error)
+            pendingGoogleOAuthUri = null
+            Toast.makeText(
+                this,
+                "Não foi possível abrir as contas Google neste aparelho.",
+                Toast.LENGTH_LONG
+            ).show()
+            return
         }
 
-        val currentPrompts = uri.getQueryParameter("prompt")
-            ?.split(Regex("\\s+"))
-            ?.filter { it.isNotBlank() }
-            .orEmpty()
+        try {
+            startActivityForResult(pickerIntent, GOOGLE_ACCOUNT_REQUEST)
+        } catch (error: Exception) {
+            Log.e("XEventHub", "Could not launch Google account picker", error)
+            pendingGoogleOAuthUri = null
+            Toast.makeText(
+                this,
+                "O seletor de contas Google não está disponível.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
-        if ("select_account" in currentPrompts) return null
+    @Deprecated("Uses the system account chooser result")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != GOOGLE_ACCOUNT_REQUEST) return
+
+        val originalOAuthUri = pendingGoogleOAuthUri
+        pendingGoogleOAuthUri = null
+
+        if (resultCode != RESULT_OK || originalOAuthUri == null) {
+            Toast.makeText(this, "Seleção da conta Google cancelada.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val selectedEmail = data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
+        if (selectedEmail.isNullOrBlank()) {
+            Toast.makeText(this, "Não foi possível identificar a conta escolhida.", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val selectedAccountOAuthUri = addSelectedAccountHint(originalOAuthUri, selectedEmail)
+        Log.i("XEventHub", "Google account selected; continuing OAuth for selected account.")
+        webView.loadUrl(selectedAccountOAuthUri.toString())
+    }
+
+    private fun addSelectedAccountHint(uri: Uri, email: String): Uri {
+        val existingPrompts = uri.getQueryParameter("prompt")
+            ?.split(Regex("\\s+"))
+            ?.filter { it.isNotBlank() && it != "select_account" }
+            ?.distinct()
+            .orEmpty()
 
         val builder = uri.buildUpon().clearQuery()
         for (name in uri.queryParameterNames) {
-            if (name != "prompt") {
-                uri.getQueryParameters(name).forEach { value ->
-                    builder.appendQueryParameter(name, value)
-                }
+            if (name == "prompt" || name == "login_hint") continue
+            uri.getQueryParameters(name).forEach { value ->
+                builder.appendQueryParameter(name, value)
             }
         }
 
-        builder.appendQueryParameter(
-            "prompt",
-            (currentPrompts + "select_account").distinct().joinToString(" ")
-        )
+        if (existingPrompts.isNotEmpty()) {
+            builder.appendQueryParameter("prompt", existingPrompts.joinToString(" "))
+        }
+        builder.appendQueryParameter("login_hint", email)
         return builder.build()
     }
 
@@ -176,6 +250,9 @@ class MainActivity : Activity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         webView.saveState(outState)
+        pendingGoogleOAuthUri?.let {
+            outState.putString(STATE_PENDING_GOOGLE_OAUTH_URL, it.toString())
+        }
         super.onSaveInstanceState(outState)
     }
 
