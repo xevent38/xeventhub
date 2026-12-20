@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -21,11 +22,13 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var fullscreenView: View? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
+    private var uploadFileCallback: ValueCallback<Array<Uri>>? = null
 
     private external fun nativeArchitecture(): String
 
     companion object {
         private const val HOME_URL = "https://xeventhub.lovable.app/"
+        private const val FILE_CHOOSER_REQUEST_CODE = 5201
 
         init {
             System.loadLibrary("xeventhub")
@@ -83,6 +86,39 @@ class MainActivity : Activity() {
             }
 
             webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    webView: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    if (filePathCallback == null || fileChooserParams == null) {
+                        return false
+                    }
+
+                    // Finish any older picker request before starting another one.
+                    uploadFileCallback?.onReceiveValue(null)
+                    uploadFileCallback = filePathCallback
+
+                    return try {
+                        // Use Android's system picker. It grants access only to the
+                        // selected files; no broad photo/video library permission is needed.
+                        val pickerIntent = fileChooserParams.createIntent().apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                        }
+                        val chooser = Intent.createChooser(
+                            pickerIntent,
+                            "Selecionar foto, GIF ou vídeo"
+                        )
+                        startActivityForResult(chooser, FILE_CHOOSER_REQUEST_CODE)
+                        true
+                    } catch (error: Exception) {
+                        Log.e("XEventHub", "Could not open image/file picker", error)
+                        uploadFileCallback = null
+                        filePathCallback.onReceiveValue(null)
+                        true
+                    }
+                }
+
                 override fun onShowCustomView(view: View, callback: CustomViewCallback) {
                     if (fullscreenView != null) {
                         callback.onCustomViewHidden()
@@ -158,6 +194,18 @@ class MainActivity : Activity() {
         return builder.build()
     }
 
+    @Deprecated("Uses the Android WebView file chooser callback")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != FILE_CHOOSER_REQUEST_CODE) return
+
+        val callback = uploadFileCallback
+        uploadFileCallback = null
+        callback?.onReceiveValue(
+            WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+        )
+    }
+
     private fun closeFullscreenView() {
         val view = fullscreenView ?: return
         (window.decorView as FrameLayout).removeView(view)
@@ -207,6 +255,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        uploadFileCallback?.onReceiveValue(null)
+        uploadFileCallback = null
         fullscreenView?.let { (window.decorView as FrameLayout).removeView(it) }
         webView.destroy()
         super.onDestroy()
